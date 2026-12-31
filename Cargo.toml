@@ -1,0 +1,30 @@
+[package]
+name = "beige"
+version = "0.1.0"
+edition = "2021"
+description = "Run or port classic Mac OS programs without a ROM: 68k code, resource forks, QuickDraw, windows, menus, sound and HyperCard stacks"
+documentation = "https://docs.rs/beige"
+readme = "README.md"
+license = "MIT"
+keywords = ["68k", "classic-mac", "hypercard", "macintosh", "quickdraw"]
+categories = ["emulators", "wasm"]
+publish = false
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+# Runs the 'CODE' of an original program, on core68k.
+code = ["dep:core68k"]
+# For a build.rs, which gets the original program from the web and unpacks it.
+fetch = ["dep:stuffit", "dep:ureq"]
+
+[[example]]
+name = "code"
+required-features = ["code"]
+
+[dependencies]
+core68k = { version = "0.1", optional = true }
+mac-encoding = { version = "1", default-features = false }
+stuffit = { version = "0.4", default-features = false, optional = true }
+ureq = { version = "3", optional = true }
