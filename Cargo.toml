@@ -3,12 +3,12 @@ name = "beige"
 version = "0.1.0"
 edition = "2021"
 description = "Run or port classic Mac OS programs without a ROM: 68k code, resource forks, QuickDraw, windows, menus, sound and HyperCard stacks"
+repository = "https://github.com/mst68k/beige"
 documentation = "https://docs.rs/beige"
 readme = "README.md"
 license = "MIT"
 keywords = ["68k", "classic-mac", "hypercard", "macintosh", "quickdraw"]
 categories = ["emulators", "wasm"]
-publish = false
 
 [package.metadata.docs.rs]
 all-features = true
