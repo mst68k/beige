@@ -11,7 +11,7 @@ export const KEYS = {
  * window. `keys` are the ones that the program gets; the browser keeps the rest.
  */
 export async function run({ canvas, program, key, keys = KEYS }) {
-	const pen = canvas.getContext("2d")
+	const pen = canvas.getContext("2d"), dots = document.createElement("canvas"), dotsPen = dots.getContext("2d")
 
 	let game
 	try {
@@ -51,18 +51,23 @@ export async function run({ canvas, program, key, keys = KEYS }) {
 		const by = most >= 1 ? Math.floor(most) : Math.max(.1, most) // only a tiny window has to shrink it
 		wide = Math.max(leastWide, Math.ceil(across / by - .01))
 		tall = Math.max(leastTall, Math.ceil(down / by - .01))
-		canvas.width = wide
-		canvas.height = tall
+		dots.width = wide
+		dots.height = tall
+		// The canvas has the display's own pixels, and paint() does the scaling: Safari on iOS drops dots if CSS does it.
+		canvas.width = Math.round(wide * by)
+		canvas.height = Math.round(tall * by)
+		pen.imageSmoothingEnabled = most < 1
+		pen.imageSmoothingQuality = "high"
 		scale = by / ratio
-		canvas.style.width = wide * scale + "px"
-		canvas.style.height = tall * scale + "px"
-		canvas.style.imageRendering = most >= 1 ? "pixelated" : "auto"
+		canvas.style.width = canvas.width / ratio + "px"
+		canvas.style.height = canvas.height / ratio + "px"
 		game.resize(wide, tall)
 		cursors.clear()
 		shown = undefined
 	}
 	function paint() {
-		pen.putImageData(new ImageData(new Uint8ClampedArray(game.memory.buffer, game.frame(), wide * tall * 4), wide), 0, 0)
+		dotsPen.putImageData(new ImageData(new Uint8ClampedArray(game.memory.buffer, game.frame(), wide * tall * 4), wide), 0, 0)
+		pen.drawImage(dots, 0, 0, canvas.width, canvas.height)
 	}
 
 	// ---- cursors, from the 'CURS' resources
