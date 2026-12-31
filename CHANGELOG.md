@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 - 2026-12-31
+
+### Added
+
+- `rsrc::patch`, which changes text or code in a resource fork before a program uses it.
+
 ## 0.1.1 - 2026-12-31
 
 ### Fixed

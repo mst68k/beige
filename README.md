@@ -59,6 +59,9 @@ fn main() {
 }
 ```
 
+To change something in the original, such as an old address, use
+[`rsrc::patch`](https://docs.rs/beige/latest/beige/rsrc/fn.patch.html) on the fork there too.
+
 `src/lib.rs` describes the program and exports it to the host:
 
 ```rust,ignore

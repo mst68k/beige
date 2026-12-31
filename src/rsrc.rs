@@ -73,3 +73,41 @@ fn find(f: &'static [u8], kind: &[u8; 4], id: i32) -> Option<Resource> {
 pub fn pstr(b: &[u8], at: usize) -> &[u8] {
     &b[at + 1..at + 1 + b[at] as usize]
 }
+
+/// Changes a resource fork, or any other bytes, before a program uses them: writes `with` over every place that looks
+/// like `find`. A `?` in `find` stands for any byte, and a `?` in `with` leaves the byte as it is. Returns how many
+/// places there were.
+///
+/// Both have the same length, because the program knows where everything is. In a `build.rs`, this keeps the original
+/// text out of what is published:
+///
+/// ```
+/// let mut fork = b"Send $10 to 12 Main St, Springfield".to_vec();
+/// let places = beige::rsrc::patch(&mut fork, b"to ??????????, Spring", b"to (withheld), Spring");
+/// assert_eq!(places, 1);
+/// assert_eq!(fork, b"Send $10 to (withheld), Springfield");
+/// ```
+///
+/// # Panics
+///
+/// If `find` and `with` have different lengths, or are empty.
+pub fn patch(bytes: &mut [u8], find: &[u8], with: &[u8]) -> usize {
+    assert_eq!(find.len(), with.len(), "a patch has to keep the length");
+    assert!(!find.is_empty(), "a patch has to look for something");
+    let (mut at, mut places) = (0, 0);
+    while at + find.len() <= bytes.len() {
+        let here = &mut bytes[at..at + find.len()];
+        if here.iter().zip(find).all(|(b, f)| *f == b'?' || b == f) {
+            for (b, w) in here.iter_mut().zip(with) {
+                if *w != b'?' {
+                    *b = *w;
+                }
+            }
+            places += 1;
+            at += find.len();
+        } else {
+            at += 1;
+        }
+    }
+    places
+}
